@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ATE IT ? BURN IT !</title>
+    <style>
+        :root {
+            --bg-start: #0f0202;
+            --bg-end: #2a0808;
+            --text: #e0e0e0;
+            --accent: #ff3f34; /* Neon Red */
+            --accent-glow: rgba(255, 63, 52, 0.6);
+            --surface: rgba(40, 10, 10, 0.85);
+            --track-bg: #330000;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(to bottom, var(--bg-start), var(--bg-end));
+            background-attachment: fixed;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 2vh;
+            flex: 1;
+        }
+
+        /* HEADER */
+        .header-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        h1 {
+            font-weight: 900;
+            font-size: 1.8rem;
+            margin: 0;
+            font-style: italic;
+            text-transform: uppercase;
+            color: var(--accent);
+            text-shadow: 0 0 15px var(--accent-glow);
+            letter-spacing: -1px;
+        }
+
+        /* CONTROLS AREA */
+        .controls-area {
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            padding: 25px 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 63, 52, 0.1);
+            position: relative;
+        }
+
+        .control-group {
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .control-group:last-child { margin-bottom: 0; }
+
+        /* SEARCH INPUT */
+        .search-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 63, 52, 0.3);
+            background: rgba(0,0,0,0.4);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(255, 63, 52, 0.2);
+        }
+
+        .search-input::placeholder { color: rgba(255,255,255,0.3); }
+
+        .food-list {
+            position: absolute;
+            left: 0; right: 0;
+            top: 55px; /* Below input */
+            background: var(--surface);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        .food-item {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 63, 52, 0.2);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            color: #ddd;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .food-item:hover { background: rgba(255, 63, 52, 0.2); color: #fff; }
+
+        /* LABELS & SLIDERS */
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 12px;
+        }
+
+        .label-title {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .value-display {
+            color: var(--accent);
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-shadow: 0 0 10px var(--accent-glow);
+            min-width: 80px;
+            text-align: right;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]:focus { outline: none; }
+        
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 10px;
+            background: var(--track-bg);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 63, 52, 0.2);
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-top: -8px;
+            box-shadow: 0 0 15px var(--accent);
+            border: 2px solid #fff;
+        }
+
+        /* ROAST METER */
+        .guilty-meter {
+            text-align: center;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+            min-height: 20px;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 10px var(--accent-glow);
+            letter-spacing: 0.5px;
+            font-style: italic;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        /* RESULTS GRID */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            width: 100%;
+        }
+
+        .grid.visible { opacity: 1; transform: translateY(0); }
+
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(5px);
+            padding: 20px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            border: 2px solid rgba(255, 63, 52, 0.1);
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 5px 25px var(--accent-glow);
+        }
+
+        .card:active { transform: scale(0.95); }
+
+        .icon { font-size: 2rem; margin-bottom: 5px; }
+        
+        .activity-name { 
+            font-size: 0.85rem; 
+            color: #fff; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            font-weight: 900; 
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+        
+        .time-result { 
+            font-size: 1.5rem; 
+            font-weight: 800; 
+            margin-top: 5px;
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* FOOTER */
+        .footer {
+            margin-top: 50px;
+            margin-bottom: 10px;
+            text-align: center;
+            color: #666;
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.6;
+        }
+
+        /* TIMER OVERLAY */
+        .timer-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .timer-active .timer-overlay { display: flex; }
+
+        .close-timer {
+            position: absolute;
+            top: 20px; right: 20px;
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 2.5rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .close-timer:hover { color: #fff; }
+
+        .timer-activity-label {
+            color: #fff;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            font-weight: 900;
+        }
+
+        .timer-display {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--accent);
+            text-shadow: 0 0 30px var(--accent);
+            margin-bottom: 50px;
+        }
+
+        .timer-btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 50px;
+            box-shadow: 0 0 30px var(--accent-glow);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .timer-btn:active { transform: scale(0.95); }
+        .timer-btn.running { background: #333; color: #fff; box-shadow: none; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* MOBILE */
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; gap: 12px; }
+            .card {
+                flex-direction: row;
+                justify-content: space-between;
+                padding: 15px 25px;
+                text-align: left;
+                min-height: 75px;
+            }
+            .card-left { display: flex; align-items: center; gap: 15px; }
+            .icon { margin: 0; font-size: 1.6rem; }
+            .activity-name { margin: 0; font-size: 0.9rem; }
+            .time-result { font-size: 1.3rem; margin-top: 0; }
+            .timer-display { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-row">
+        <h1>ATE IT ? BURN IT !</h1>
+    </div>
+    
+    <div class="controls-area">
+        
+        <div class="control-group">
+            <div class="label-row">
+                <span class="label-title">Your Weight</span>
+                <span class="value-display" id="weightVal">70 kg</span>
+            </div>
+            <input type="range" id="weightSlider" min="30" max="150" step="1" value="70">
+        </div>
+
+        <div class="control-group">
+            <div class="label-row">
+                <span class="label-title">Calories Eaten</span>
+                <span class="value-display" id="kcalVal">0 kcal</span>
+            </div>
+            <input type="range" id="kcalSlider" min="0" max="3000" step="10" value="0">
+        </div>
+
+        <div class="control-group">
+            <input type="text" class="search-input" id="foodSearch" placeholder="🔍  Search Food (e.g. Pizza)">
+            <div class="food-list" id="foodList"></div>
+        </div>
+
+    </div>
+
+    <div class="guilty-meter" id="guiltyMeter"></div>
+
+    <div class="grid" id="resultsGrid">
+        <div class="card" onclick="openTimer('Walk', 3.5)">
+            <div class="card-left"><div class="icon">🚶</div><div class="activity-name">Walk</div></div>
+            <div class="time-result" id="walkTime">--</div>
+        </div>
+        <div class="card" onclick="openTimer('Run', 9.8)">
+            <div class="card-left"><div class="icon">🏃</div><div class="activity-name">Run</div></div>
+            <div class="time-result" id="runTime">--</div>
+        </div>
+        <div class="card" onclick="openTimer('Lift', 3.5)">
+            <div class="card-left"><div class="icon">🏋️</div><div class="activity-name">Lift</div></div>
+            <div class="time-result" id="liftTime">--</div>
+        </div>
+        <div class="card" onclick="openTimer('Dance', 5.0)">
+            <div class="card-left"><div class="icon">💃</div><div class="activity-name">Dance</div></div>
+            <div class="time-result" id="danceTime">--</div>
+        </div>
+        <div class="card" onclick="openTimer('Cycle', 7.5)">
+            <div class="card-left"><div class="icon">🚴</div><div class="activity-name">Cycle</div></div>
+            <div class="time-result" id="cycleTime">--</div>
+        </div>
+        <div class="card" onclick="openTimer('Swim', 8.0)">
+            <div class="card-left"><div class="icon">🏊</div><div class="activity-name">Swim</div></div>
+            <div class="time-result" id="swimTime">--</div>
+        </div>
+    </div>
+
+    <div class="footer">If you can eat it, you can burn it.</div>
+</div>
+
+<div class="timer-overlay" id="timerOverlay">
+    <button class="close-timer" onclick="closeTimer()">×</button>
+    <div class="timer-activity-label" id="timerActivityName">RUNNING</div>
+    <div class="timer-display" id="timerDisplay">00:00:00</div>
+    <button class="timer-btn" id="timerBtn" onclick="toggleTimer()">BEGIN SUFFERING</button>
+</div>
+
+<script>
+    // --- DOM ELEMENTS ---
+    const kcalSlider = document.getElementById('kcalSlider');
+    const weightSlider = document.getElementById('weightSlider');
+    const kcalVal = document.getElementById('kcalVal');
+    const weightVal = document.getElementById('weightVal');
+    const resultsGrid = document.getElementById('resultsGrid');
+    const guiltyMeter = document.getElementById('guiltyMeter');
+    
+    // Timer Elements
+    const timerOverlay = document.getElementById('timerOverlay');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerBtn = document.getElementById('timerBtn');
+    const timerActivityName = document.getElementById('timerActivityName');
+    
+    // Search Elements
+    const foodSearch = document.getElementById('foodSearch');
+    const foodList = document.getElementById('foodList');
+
+    // --- STATE ---
+    const mets = { walk: 3.5, run: 9.8, lift: 3.5, dance: 5.0, cycle: 7.5, swim: 8.0 };
+    let timerInterval = null;
+    let totalSecondsLeft = 0;
+    let isTimerRunning = false;
+
+    // --- DATABASE ---
+    const foods = [
+        { name: 'Pizza (1 Slice)', cal: 285 }, { name: 'Burger (Big Mac)', cal: 563 },
+        { name: 'Coke (Can)', cal: 140 }, { name: 'Fries (Medium)', cal: 365 },
+        { name: 'Chocolate Bar', cal: 250 }, { name: 'Beer (Pint)', cal: 208 },
+        { name: 'Donut', cal: 450 }, { name: 'Banana', cal: 105 },
+        { name: 'Ice Cream (Scoop)', cal: 137 }, { name: 'Pasta (Bowl)', cal: 400 },
+        { name: 'Cheesecake (Slice)', cal: 400 }, { name: 'Whole Pizza', cal: 2200 },
+        { name: 'Ramen', cal: 550 }, { name: 'Tacos (3)', cal: 600 },
+        { name: 'Bag of Chips', cal: 1200 }
+    ];
+
+    // --- LOGIC ---
+
+    // 1. Slider Updates
+    function updateDisplay() {
+        kcalVal.innerText = kcalSlider.value + " kcal";
+        weightVal.innerText = weightSlider.value + " kg";
+        calculate();
+    }
+    kcalSlider.addEventListener('input', updateDisplay);
+    weightSlider.addEventListener('input', updateDisplay);
+
+    // 2. Search Logic (Updated for Integrated Bar)
+    foodSearch.addEventListener('input', (e) => {
+        const val = e.target.value.toLowerCase();
+        foodList.innerHTML = '';
+        if (val.length < 1) { foodList.style.display = 'none'; return; }
+        const matches = foods.filter(f => f.name.toLowerCase().includes(val));
+        if (matches.length > 0) {
+            foodList.style.display = 'block';
+            matches.forEach(food => {
+                const div = document.createElement('div');
+                div.className = 'food-item';
+                div.innerHTML = `<span>${food.name}</span><span style="color:var(--accent)">${food.cal}</span>`;
+                div.onclick = () => {
+                    kcalSlider.value = food.cal;
+                    foodSearch.value = "";
+                    foodList.style.display = 'none';
+                    updateDisplay();
+                };
+                foodList.appendChild(div);
+            });
+        } else { foodList.style.display = 'none'; }
+    });
+
+    // Close search if clicking outside
+    document.addEventListener('click', (e) => {
+        if (!foodSearch.contains(e.target) && !foodList.contains(e.target)) {
+            foodList.style.display = 'none';
+        }
+    });
+
+    // 3. Calculation
+    function formatTime(minutes) {
+        if (minutes < 1) return "< 1 <span class='unit'>min</span>";
+        if (minutes < 60) return Math.ceil(minutes) + " <span class='unit'>min</span>";
+        const h = Math.floor(minutes / 60);
+        const m = Math.ceil(minutes % 60);
+        return m === 0 ? h + "<span class='unit'>h</span>" : h + "<span class='unit'>h</span> " + m + "<span class='unit'>m</span>";
+    }
+
+    function calculate() {
+        const kcal = parseFloat(kcalSlider.value);
+        let weight = parseFloat(weightSlider.value);
+
+        if (!kcal || kcal <= 0) {
+            resultsGrid.classList.remove('visible');
+            guiltyMeter.innerText = "";
+            return;
+        }
+
+        if (!weight || weight <= 0) weight = 70;
+
+        resultsGrid.classList.add('visible');
+
+        document.getElementById('walkTime').innerHTML = formatTime((kcal / (mets.walk * weight)) * 60);
+        document.getElementById('runTime').innerHTML = formatTime((kcal / (mets.run * weight)) * 60);
+        document.getElementById('liftTime').innerHTML = formatTime((kcal / (mets.lift * weight)) * 60);
+        document.getElementById('danceTime').innerHTML = formatTime((kcal / (mets.dance * weight)) * 60);
+        document.getElementById('cycleTime').innerHTML = formatTime((kcal / (mets.cycle * weight)) * 60);
+        document.getElementById('swimTime').innerHTML = formatTime((kcal / (mets.swim * weight)) * 60);
+
+        updateGuiltyMeter(kcal);
+    }
+
+    function updateGuiltyMeter(kcal) {
+        let text = "";
+        if (kcal < 200) text = "Barely a snack. Boring.";
+        else if (kcal < 500) text = "That's a meal. Hope it was worth the sweat.";
+        else if (kcal < 1000) text = "Oof. Bad choices were made today.";
+        else if (kcal < 2000) text = "Are you preparing for hibernation?";
+        else text = "ABSOLUTE DEGENERACY DETECTED.";
+        guiltyMeter.innerText = text;
+    }
+
+    // --- TIMER LOGIC ---
+    function openTimer(activity, met) {
+        const kcal = parseFloat(kcalSlider.value);
+        let weight = parseFloat(weightSlider.value);
+        if (!kcal || kcal <= 0) return; 
+        if (!weight) weight = 70;
+
+        const hours = kcal / (met * weight);
+        totalSecondsLeft = Math.floor(hours * 3600);
+
+        timerActivityName.innerText = activity + " TIME";
+        updateTimerDisplay();
+        
+        isTimerRunning = false;
+        timerBtn.innerText = "BEGIN SUFFERING";
+        timerBtn.classList.remove('running');
+        if(timerInterval) clearInterval(timerInterval);
+
+        document.body.classList.add('timer-active');
+    }
+
+    function closeTimer() {
+        document.body.classList.remove('timer-active');
+        if(timerInterval) clearInterval(timerInterval);
+    }
+
+    function toggleTimer() {
+        if (isTimerRunning) {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timerBtn.innerText = "CONTINUE SUFFERING";
+            timerBtn.classList.remove('running');
+        } else {
+            isTimerRunning = true;
+            timerBtn.innerText = "PAUSE PAIN";
+            timerBtn.classList.add('running');
+            timerInterval = setInterval(() => {
+                if (totalSecondsLeft > 0) {
+                    totalSecondsLeft--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    timerBtn.innerText = "YOU SURVIVED.";
+                    timerDisplay.style.color = "#2ed573"; 
+                }
+            }, 1000);
+        }
+    }
+
+    function updateTimerDisplay() {
+        const h = Math.floor(totalSecondsLeft / 3600);
+        const m = Math.floor((totalSecondsLeft % 3600) / 60);
+        const s = totalSecondsLeft % 60;
+        
+        const display = 
+            (h < 10 ? "0" + h : h) + ":" + 
+            (m < 10 ? "0" + m : m) + ":" + 
+            (s < 10 ? "0" + s : s);
+            
+        timerDisplay.innerText = display;
+    }
+</script>
+
+</body>
+</html>
